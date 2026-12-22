@@ -4,7 +4,7 @@ Exports any post types from one WordPress site and imports them into another, wi
 
 ## Use
 
-1. Run `./build.sh` and install the zip from `dist/` on both sites (PHP 7.4+, WordPress 6.0+; importing needs the PHP zip extension).
+1. Download `wp-complete-export-<version>.zip` from the [latest release](https://github.com/joelwilsonmt/wp-complete-export/releases/latest) (not "Source code") and install it on both sites (PHP 7.4+, WordPress 6.0+; importing needs the PHP zip extension).
 2. Old site: Tools > Complete Export. Choose post types, create the export, download it.
 3. New site: Tools > Complete Export > Import. Upload, review, import. Activate ACF first if you want field groups to come too.
 
@@ -63,3 +63,7 @@ Hooks: `wpce_meta_rules`, `wpce_upload_urls` (CDN addresses), `wpce_excluded_pos
     docker compose -f dev/compose.yml down -v
 
 The Docker suites reset their sites.
+
+## Build
+
+`./build.sh` writes the installable zip to `dist/`.
