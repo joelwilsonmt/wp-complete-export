@@ -1,0 +1,39 @@
+# Throwaway WordPress sites for integration tests. Never use for real data.
+name: wpce-dev
+x-wp: &wp
+  image: wordpress:php8.3-apache
+  depends_on: { db: { condition: service_healthy } }
+services:
+  db:
+    image: mariadb:11
+    environment: { MARIADB_ROOT_PASSWORD: root }
+    volumes: [ "./init.sql:/docker-entrypoint-initdb.d/init.sql:ro" ]
+    healthcheck: { test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"], interval: 3s, retries: 40 }
+  source:
+    <<: *wp
+    ports: [ "18081:80" ]
+    environment: { WORDPRESS_DB_HOST: db, WORDPRESS_DB_USER: root, WORDPRESS_DB_PASSWORD: root, WORDPRESS_DB_NAME: source, WORDPRESS_DEBUG: "1" }
+    volumes: [ "source:/var/www/html", "../plugin/wp-complete-export:/var/www/html/wp-content/plugins/wp-complete-export", "../tests:/tests:ro", "./mu:/var/www/html/wp-content/mu-plugins:ro", "xfer:/xfer" ]
+  dest:
+    <<: *wp
+    ports: [ "18082:80" ]
+    environment: { WORDPRESS_DB_HOST: db, WORDPRESS_DB_USER: root, WORDPRESS_DB_PASSWORD: root, WORDPRESS_DB_NAME: dest, WORDPRESS_DEBUG: "1" }
+    volumes: [ "dest:/var/www/html", "../plugin/wp-complete-export:/var/www/html/wp-content/plugins/wp-complete-export", "../tests:/tests:ro", "./mu:/var/www/html/wp-content/mu-plugins:ro", "xfer:/xfer" ]
+  bare:
+    <<: *wp
+    ports: [ "18083:80" ]
+    environment: { WORDPRESS_DB_HOST: db, WORDPRESS_DB_USER: root, WORDPRESS_DB_PASSWORD: root, WORDPRESS_DB_NAME: bare, WORDPRESS_DEBUG: "1" }
+    volumes: [ "bare:/var/www/html", "../plugin/wp-complete-export:/var/www/html/wp-content/plugins/wp-complete-export", "../tests:/tests:ro", "./mu:/var/www/html/wp-content/mu-plugins:ro", "xfer:/xfer" ]
+  # Second suite, tests/edge.sh. The receiving site runs the oldest versions we support.
+  edgesrc:
+    <<: *wp
+    ports: [ "18084:80" ]
+    environment: { WORDPRESS_DB_HOST: db, WORDPRESS_DB_USER: root, WORDPRESS_DB_PASSWORD: root, WORDPRESS_DB_NAME: edgesrc, WORDPRESS_DEBUG: "1" }
+    volumes: [ "edgesrc:/var/www/html", "../plugin/wp-complete-export:/var/www/html/wp-content/plugins/wp-complete-export", "../tests:/tests:ro", "./mu:/var/www/html/wp-content/mu-plugins:ro", "xfer2:/xfer" ]
+  edgedst:
+    <<: *wp
+    image: wordpress:6.0-php7.4-apache
+    ports: [ "18085:80" ]
+    environment: { WORDPRESS_DB_HOST: db, WORDPRESS_DB_USER: root, WORDPRESS_DB_PASSWORD: root, WORDPRESS_DB_NAME: edgedst, WORDPRESS_DEBUG: "1" }
+    volumes: [ "edgedst:/var/www/html", "../plugin/wp-complete-export:/var/www/html/wp-content/plugins/wp-complete-export", "../tests:/tests:ro", "./mu:/var/www/html/wp-content/mu-plugins:ro", "xfer2:/xfer" ]
+volumes: { source: {}, dest: {}, bare: {}, xfer: {}, edgesrc: {}, edgedst: {}, xfer2: {} }

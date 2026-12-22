@@ -1,0 +1,15 @@
+.wpce fieldset { background: #fff; border: 1px solid #c3c4c7; margin: 16px 0; max-width: 800px; min-inline-size: 0; padding: 4px 16px 14px; }
+.wpce legend { background: #fff; border: 1px solid #c3c4c7; font-weight: 600; padding: 4px 10px; }
+.wpce fieldset > label { display: block; margin: 8px 0; }
+.wpce select { max-width: 100%; }
+.wpce textarea { max-width: 40em; width: 100%; }
+.wpce-types { margin: 0 -6px; padding: 6px; max-height: 360px; overflow: auto; }
+.wpce-types code { font-size: 11px; }
+.wpce-progress { max-width: 800px; margin-top: 16px; }
+.wpce-progress progress { height: 20px; width: 100%; }
+.wpce-recent li { overflow-wrap: anywhere; }
+.wpce-recent button { margin-left: 12px; }
+.wpce-counts { display: flex; flex-wrap: wrap; gap: 8px 24px; }
+.wpce-log { background: #fff; border: 1px solid #c3c4c7; max-height: 400px; max-width: 1000px; overflow: auto; padding: 8px 16px; }
+.wpce-log li { overflow-wrap: anywhere; }
+.wpce-progress:focus, .wpce-result h2:focus { outline: none; }
